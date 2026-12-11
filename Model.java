@@ -8,7 +8,7 @@ public class Model {
     private View view;
     private String forrigeRetning = "OST";
     private String slangeRetning = "OST";
-    private boolean spillErSlutt = false;
+    private volatile boolean spillErSlutt = false;
 
     Model(View view, int antRader, int antKolonner, int antSkatter) {
         this.view = view;
@@ -38,6 +38,11 @@ public class Model {
         else if(retning.equals("SOR")) rad++;
         else if(retning.equals("VEST")) kolonne--;
         else if(retning.equals("OST")) kolonne++;
+
+        if(rad < 0 || rad >= antRader || kolonne < 0 || kolonne >= antKolonner) {
+            spillErSlutt = true;
+            return;
+        }
         
         if(skatter[rad][kolonne] == null) { 
             slange.remove(0);
