@@ -47,7 +47,7 @@ public class Model {
         if(skatter[rad][kolonne] == null) { 
             slange.remove(0);
             slange.add(new int[] {rad, kolonne} );
-        } else if (skatter[rad][kolonne] != null) {
+        } else {
             fjernSkatt(rad, kolonne);
             leggTilSlangedel(rad, kolonne);
             leggTilSkatt();
@@ -100,21 +100,16 @@ public class Model {
     }
 
     private void visSlangedeler() {
-        for(int[] posisjon : slange) {
-            int indeks = slange.indexOf(posisjon);
-            int r = slange.get(indeks)[0];
-            int k = slange.get(indeks)[1];
-            if(indeks == slange.size() - 1) view.tegnSlangedel("O", r, k);
-            else if(indeks != slange.size() - 1) view.tegnSlangedel("+", r, k);
+        for(int i = 0; i < slange.size(); i++) {
+            int[] posisjon = slange.get(i);
+            String del = (i == slange.size() - 1) ? "O" : "+";
+            view.tegnSlangedel(del, posisjon[0], posisjon[1]);
         }
     }
 
     private void skjulSlangedeler() {
         for(int[] posisjon : slange) {
-            int indeks = slange.indexOf(posisjon);
-            int r = slange.get(indeks)[0];
-            int k = slange.get(indeks)[1];
-            view.fjernSlangedel(r, k);
+            view.fjernSlangedel(posisjon[0], posisjon[1]);
         }
     } 
 
@@ -123,16 +118,10 @@ public class Model {
     }
 
     private boolean trefferSlangenSegSelv() {
-        for(int[] p1 : slange) {
-            int indeks1 = slange.indexOf(p1);
-            int r1 = slange.get(indeks1)[0]; int k1 = slange.get(indeks1)[1];
-            for(int[] p2 : slange) {
-                int indeks2 = slange.indexOf(p2);
-                int r2 = slange.get(indeks2)[0]; int k2 = slange.get(indeks2)[1];
-                if(indeks1 != indeks2 && r1 == r2 && k1 == k2) {
-                    return true;
-                }
-            }
+        // Bare hodet kan ha flyttet inn i en annen slangedel
+        int[] hode = slange.get(slange.size() - 1);
+        for(int i = 0; i < slange.size() - 1; i++) {
+            if(slange.get(i)[0] == hode[0] && slange.get(i)[1] == hode[1]) return true;
         }
         return false;
     }
