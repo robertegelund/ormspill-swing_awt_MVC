@@ -29,7 +29,6 @@ public class Model {
 
     public void flyttSlange(String retning) {
         forrigeRetning = retning;
-        skjulSlangedeler();
         
         int rad = slange.get(slange.size() - 1)[0]; 
         int kolonne = slange.get(slange.size() - 1)[1];
@@ -40,10 +39,12 @@ public class Model {
         else if(retning.equals("OST")) kolonne++;
 
         if(rad < 0 || rad >= antRader || kolonne < 0 || kolonne >= antKolonner) {
+            // Slangen er ikke skjult ennaa, saa den blir staaende synlig
             spillErSlutt = true;
             return;
         }
         
+        skjulSlangedeler();
         if(skatter[rad][kolonne] == null) { 
             slange.remove(0);
             slange.add(new int[] {rad, kolonne} );
@@ -53,8 +54,8 @@ public class Model {
             leggTilSkatt();
         }
 
+        visSlangedeler();
         if(!trefferSlangenSegSelv()) { 
-            visSlangedeler();
             view.visSlangeLengde(slange.size());
         } else {
             spillErSlutt = true;
