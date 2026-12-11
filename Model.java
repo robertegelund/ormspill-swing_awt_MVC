@@ -64,24 +64,21 @@ public class Model {
     }
 
     public void leggTilSkatt() {
-        int rad = (int)(Math.random() * antRader);
-        int kolonne = (int)(Math.random() * antKolonner);
+        int rad, kolonne;
+        do {
+            rad = (int)(Math.random() * antRader);
+            kolonne = (int)(Math.random() * antKolonner);
+        } while(skatter[rad][kolonne] != null || erSlangedel(rad, kolonne));
 
+        skatter[rad][kolonne] = "$";
+        view.tegnSkatt(rad, kolonne);
+    }
+
+    private boolean erSlangedel(int rad, int kolonne) {
         for(int[] posisjon : slange) {
-            int indeks = slange.indexOf(posisjon);
-            int sRad = slange.get(indeks)[0]; int sKol = slange.get(indeks)[1];
-            if(sRad == rad && sKol == kolonne) {
-                rad = (int)(Math.random() * antRader);
-                kolonne = (int)(Math.random() * antKolonner);
-            }
+            if(posisjon[0] == rad && posisjon[1] == kolonne) return true;
         }
-
-        if(skatter[rad][kolonne] != null) { 
-            leggTilSkatt(); 
-        } else if(skatter[rad][kolonne] == null) { 
-            skatter[rad][kolonne] = "$"; 
-            view.tegnSkatt(rad, kolonne); 
-        }
+        return false;
     }
 
     private void leggTilSlangehode() {
