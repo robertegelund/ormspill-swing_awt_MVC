@@ -1,3 +1,5 @@
+import java.lang.reflect.InvocationTargetException;
+import javax.swing.SwingUtilities;
 
 public class Controller {
     private View view;
@@ -14,14 +16,14 @@ public class Controller {
                 try {
                     while(!hentErSpillSlutt()) {
                         Thread.sleep(2000);
-                        flyttSlange(hentSlangeRetning());
+                        // Modell og Swing-komponenter oppdateres kun paa EDT
+                        SwingUtilities.invokeAndWait(() -> flyttSlange(hentSlangeRetning()));
                     }
-                    view.gameOver();
+                    SwingUtilities.invokeLater(view::gameOver);
                 } catch (InterruptedException e) {
                     System.out.println("Slangetraaden ble avbrutt.");
-                } catch (ArrayIndexOutOfBoundsException e) {
-                    endreSpilletErSlutt();
-                    view.gameOver();
+                } catch (InvocationTargetException e) {
+                    throw new RuntimeException(e.getCause());
                 }
             }
         }

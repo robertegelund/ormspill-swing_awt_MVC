@@ -6,9 +6,9 @@ public class Model {
     private String[][] skatter;
     private List<int[]> slange;
     private View view;
-    private String forrigeRetning = null;
+    private String forrigeRetning = "OST";
     private String slangeRetning = "OST";
-    private boolean spillErSlutt = false;
+    private volatile boolean spillErSlutt = false;
 
     Model(View view, int antRader, int antKolonner, int antSkatter) {
         this.view = view;
@@ -28,7 +28,7 @@ public class Model {
     public void endreSpilletErSlutt() { spillErSlutt = true;}
 
     public void flyttSlange(String retning) {
-        skjulSlangedeler();
+        forrigeRetning = retning;
         
         int rad = slange.get(slange.size() - 1)[0]; 
         int kolonne = slange.get(slange.size() - 1)[1];
@@ -37,18 +37,25 @@ public class Model {
         else if(retning.equals("SOR")) rad++;
         else if(retning.equals("VEST")) kolonne--;
         else if(retning.equals("OST")) kolonne++;
+
+        if(rad < 0 || rad >= antRader || kolonne < 0 || kolonne >= antKolonner) {
+            // Slangen er ikke skjult ennaa, saa den blir staaende synlig
+            spillErSlutt = true;
+            return;
+        }
         
+        skjulSlangedeler();
         if(skatter[rad][kolonne] == null) { 
             slange.remove(0);
             slange.add(new int[] {rad, kolonne} );
-        } else if (skatter[rad][kolonne] != null) {
+        } else {
             fjernSkatt(rad, kolonne);
             leggTilSlangedel(rad, kolonne);
             leggTilSkatt();
         }
 
+        visSlangedeler();
         if(!trefferSlangenSegSelv()) { 
-            visSlangedeler();
             view.visSlangeLengde(slange.size());
         } else {
             spillErSlutt = true;
@@ -56,7 +63,6 @@ public class Model {
     }
 
     public void endreRetning(String retning) {
-        forrigeRetning = slangeRetning;
         if(retning.equals("VEST") && !forrigeRetning.equals("OST")) slangeRetning = "VEST";
         else if(retning.equals("NORD") && !forrigeRetning.equals("SOR")) slangeRetning = "NORD";
         else if(retning.equals("OST") && !forrigeRetning.equals("VEST")) slangeRetning = "OST";
@@ -64,24 +70,27 @@ public class Model {
     }
 
     public void leggTilSkatt() {
-        int rad = (int)(Math.random() * antRader);
-        int kolonne = (int)(Math.random() * antKolonner);
-
-        for(int[] posisjon : slange) {
-            int indeks = slange.indexOf(posisjon);
-            int sRad = slange.get(indeks)[0]; int sKol = slange.get(indeks)[1];
-            if(sRad == rad && sKol == kolonne) {
-                rad = (int)(Math.random() * antRader);
-                kolonne = (int)(Math.random() * antKolonner);
+        // Trekker blant ledige ruter, saa et fullt brett ikke gir evig loekke
+        List<int[]> ledige = new ArrayList<>();
+        for(int rad = 0; rad < antRader; rad++) {
+            for(int kolonne = 0; kolonne < antKolonner; kolonne++) {
+                if(skatter[rad][kolonne] == null && !erSlangedel(rad, kolonne)) {
+                    ledige.add(new int[] {rad, kolonne});
+                }
             }
         }
+        if(ledige.isEmpty()) return;
 
-        if(skatter[rad][kolonne] != null) { 
-            leggTilSkatt(); 
-        } else if(skatter[rad][kolonne] == null) { 
-            skatter[rad][kolonne] = "$"; 
-            view.tegnSkatt(rad, kolonne); 
+        int[] rute = ledige.get((int)(Math.random() * ledige.size()));
+        skatter[rute[0]][rute[1]] = "$";
+        view.tegnSkatt(rute[0], rute[1]);
+    }
+
+    private boolean erSlangedel(int rad, int kolonne) {
+        for(int[] posisjon : slange) {
+            if(posisjon[0] == rad && posisjon[1] == kolonne) return true;
         }
+        return false;
     }
 
     private void leggTilSlangehode() {
@@ -98,21 +107,16 @@ public class Model {
     }
 
     private void visSlangedeler() {
-        for(int[] posisjon : slange) {
-            int indeks = slange.indexOf(posisjon);
-            int r = slange.get(indeks)[0];
-            int k = slange.get(indeks)[1];
-            if(indeks == slange.size() - 1) view.tegnSlangedel("O", r, k);
-            else if(indeks != slange.size() - 1) view.tegnSlangedel("+", r, k);
+        for(int i = 0; i < slange.size(); i++) {
+            int[] posisjon = slange.get(i);
+            String del = (i == slange.size() - 1) ? "O" : "+";
+            view.tegnSlangedel(del, posisjon[0], posisjon[1]);
         }
     }
 
     private void skjulSlangedeler() {
         for(int[] posisjon : slange) {
-            int indeks = slange.indexOf(posisjon);
-            int r = slange.get(indeks)[0];
-            int k = slange.get(indeks)[1];
-            view.fjernSlangedel(r, k);
+            view.fjernSlangedel(posisjon[0], posisjon[1]);
         }
     } 
 
@@ -121,16 +125,10 @@ public class Model {
     }
 
     private boolean trefferSlangenSegSelv() {
-        for(int[] p1 : slange) {
-            int indeks1 = slange.indexOf(p1);
-            int r1 = slange.get(indeks1)[0]; int k1 = slange.get(indeks1)[1];
-            for(int[] p2 : slange) {
-                int indeks2 = slange.indexOf(p2);
-                int r2 = slange.get(indeks2)[0]; int k2 = slange.get(indeks2)[1];
-                if(indeks1 != indeks2 && r1 == r2 && k1 == k2) {
-                    return true;
-                }
-            }
+        // Bare hodet kan ha flyttet inn i en annen slangedel
+        int[] hode = slange.get(slange.size() - 1);
+        for(int i = 0; i < slange.size() - 1; i++) {
+            if(slange.get(i)[0] == hode[0] && slange.get(i)[1] == hode[1]) return true;
         }
         return false;
     }

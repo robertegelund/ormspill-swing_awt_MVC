@@ -68,10 +68,10 @@ public class View {
         JButton hoyre = new JButton("Hoyre");
         JButton slutt = new JButton("Slutt");
 
-        opp.addActionListener(new GaaNord());
-        ned.addActionListener(new GaaSor());
-        venstre.addActionListener(new GaaVest());
-        hoyre.addActionListener(new GaaOst());
+        opp.addActionListener(new Gaa("NORD"));
+        ned.addActionListener(new Gaa("SOR"));
+        venstre.addActionListener(new Gaa("VEST"));
+        hoyre.addActionListener(new Gaa("OST"));
         slutt.addActionListener(new Slutt());
         
         styrePanel.add(opp, BorderLayout.NORTH); styrePanel.add(ned, BorderLayout.SOUTH); 
@@ -111,31 +111,14 @@ public class View {
         lengde.setText("GAME OVER");
     }
 
-    class GaaSor implements ActionListener {
-        @Override
-        public void actionPerformed (ActionEvent e) {
-            controller.endreRetning("SOR");
-        }
-    }
+    class Gaa implements ActionListener {
+        private String retning;
 
-    class GaaNord implements ActionListener {
-        @Override
-        public void actionPerformed (ActionEvent e) {
-            controller.endreRetning("NORD");
-        }
-    }
+        Gaa(String retning) { this.retning = retning; }
 
-    class GaaVest implements ActionListener {
         @Override
         public void actionPerformed (ActionEvent e) {
-            controller.endreRetning("VEST");
-        }
-    }
-
-    class GaaOst implements ActionListener {
-        @Override
-        public void actionPerformed (ActionEvent e) {
-            controller.endreRetning("OST");
+            controller.endreRetning(retning);
         }
     }
 
