@@ -6,7 +6,7 @@ public class Model {
     private String[][] skatter;
     private List<int[]> slange;
     private View view;
-    private String forrigeRetning = null;
+    private String forrigeRetning = "OST";
     private String slangeRetning = "OST";
     private boolean spillErSlutt = false;
 
@@ -28,6 +28,7 @@ public class Model {
     public void endreSpilletErSlutt() { spillErSlutt = true;}
 
     public void flyttSlange(String retning) {
+        forrigeRetning = retning;
         skjulSlangedeler();
         
         int rad = slange.get(slange.size() - 1)[0]; 
@@ -56,7 +57,6 @@ public class Model {
     }
 
     public void endreRetning(String retning) {
-        forrigeRetning = slangeRetning;
         if(retning.equals("VEST") && !forrigeRetning.equals("OST")) slangeRetning = "VEST";
         else if(retning.equals("NORD") && !forrigeRetning.equals("SOR")) slangeRetning = "NORD";
         else if(retning.equals("OST") && !forrigeRetning.equals("VEST")) slangeRetning = "OST";
