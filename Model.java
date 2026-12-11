@@ -70,14 +70,20 @@ public class Model {
     }
 
     public void leggTilSkatt() {
-        int rad, kolonne;
-        do {
-            rad = (int)(Math.random() * antRader);
-            kolonne = (int)(Math.random() * antKolonner);
-        } while(skatter[rad][kolonne] != null || erSlangedel(rad, kolonne));
+        // Trekker blant ledige ruter, saa et fullt brett ikke gir evig loekke
+        List<int[]> ledige = new ArrayList<>();
+        for(int rad = 0; rad < antRader; rad++) {
+            for(int kolonne = 0; kolonne < antKolonner; kolonne++) {
+                if(skatter[rad][kolonne] == null && !erSlangedel(rad, kolonne)) {
+                    ledige.add(new int[] {rad, kolonne});
+                }
+            }
+        }
+        if(ledige.isEmpty()) return;
 
-        skatter[rad][kolonne] = "$";
-        view.tegnSkatt(rad, kolonne);
+        int[] rute = ledige.get((int)(Math.random() * ledige.size()));
+        skatter[rute[0]][rute[1]] = "$";
+        view.tegnSkatt(rute[0], rute[1]);
     }
 
     private boolean erSlangedel(int rad, int kolonne) {
